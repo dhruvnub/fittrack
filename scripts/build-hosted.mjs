@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import './build-ui.mjs';
@@ -48,10 +48,6 @@ export default {
 `;
 
 await mkdir(new URL('dist/server/', root), { recursive: true });
-await mkdir(new URL('dist/.openai/', root), { recursive: true });
-const manifest = await readFile(new URL('.openai/hosting.json', root), 'utf8');
-if (!JSON.parse(manifest).project_id) throw new Error('Sites project ID is missing.');
-await writeFile(new URL('dist/.openai/hosting.json', root), manifest);
 await build({
   stdin: { contents: worker, resolveDir: fileURLToPath(root) },
   outfile: fileURLToPath(new URL('dist/server/index.js', root)),

@@ -1,7 +1,3 @@
-/* Hallmark · built: FitTrack · redesign: full · shape: app screen · genre: editorial · theme: brand · signature: the journal cover beside the account form · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: the shell could feel generic; the forest cover uses FitTrack’s own wordmark, display face, and journal wording. */
-/* Hallmark · dropped .accounts.dev/sign-up · the existing Clerk sign-up action now opens the same form within FitTrack. */
-/* Hallmark · reworded "FitTrack" to "Your private journal." · the product name remains in the wordmark and the heading names the purpose of the screen. */
 :root {
   --entry-cover: var(--dark);
   --entry-paper: var(--paper);

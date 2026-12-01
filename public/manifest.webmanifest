@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "FitTrack",
+  "short_name": "FitTrack",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ee",
+  "theme_color": "#f7f5ee",
+  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+}

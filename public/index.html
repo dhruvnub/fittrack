@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="description" content="A daily journal for meals, strength training, and to-dos.">
+  <title>FitTrack</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/account-entry.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body data-cloud="off">
+  <section id="account-gate" class="account-gate" aria-labelledby="account-entry-title">
+    <div class="entry-cover">
+      <div class="entry-cover-content">
+        <div class="entry-wordmark"><img src="/icon.png" width="40" height="40" alt="">FitTrack</div>
+        <div class="entry-intro">
+          <h1 id="account-entry-title">Your private journal.</h1>
+          <p>Meals, workouts, and to-dos in one place.</p>
+        </div>
+      </div>
+    </div>
+    <div class="entry-form">
+      <p id="account-gate-status" role="status">Opening your journal…</p>
+      <button type="button" id="account-gate-retry" hidden>Try again</button>
+      <div id="account-sign-in"></div>
+      <noscript><p>Enable JavaScript to sign in to FitTrack.</p></noscript>
+    </div>
+  </section>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="#today"><img src="/icon.png" alt="" width="32" height="32">FitTrack</a>
+      <nav class="tabs" aria-label="Journal">
+        <a href="#today" aria-current="page"><span data-icon="overview" aria-hidden="true"></span>Overview</a>
+        <a href="#food"><span data-icon="food" aria-hidden="true"></span>Food</a>
+        <a href="#workout"><span data-icon="workout" aria-hidden="true"></span>Workouts</a>
+        <a href="#tasks"><span data-icon="tasks" aria-hidden="true"></span>To-do</a>
+      </nav>
+      <button type="button" id="open-profile" class="profile-link"><span data-icon="profile" aria-hidden="true"></span><span id="profile-trigger-label">Profile</span></button>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="day">
+      <div>
+        <h1 id="heading">Today</h1>
+        <p id="day-caption" class="day-caption" hidden></p>
+      </div>
+      <label class="date-label" id="date-label"><span>Date</span><input type="date" id="date"></label>
+    </div>
+    <p id="storage-error" class="notice" role="alert" hidden></p>
+    <div id="today" class="screen">
+      <div class="overview-nutrition">
+        <div class="quick">
+          <a class="button primary" href="#food"><span data-icon="camera" aria-hidden="true"></span>Log food</a>
+          <a class="button" href="#workout"><span data-icon="workout" aria-hidden="true"></span>Log workout</a>
+        </div>
+        <section class="summary" aria-labelledby="nutrition-title">
+          <h2 id="nutrition-title">Daily nutrition</h2>
+          <dl class="energy">
+            <dt id="energy-label">Calories logged</dt>
+            <dd><span id="energy-accessible" class="sr-only">Unavailable</span><span id="energy-value" aria-hidden="true">—</span><small id="energy-unit" hidden>kcal</small></dd>
+          </dl>
+          <div class="calorie-target" id="calorie-target" hidden>
+            <div id="calorie-target-track" role="progressbar" aria-label="Calories logged toward daily target" aria-valuemin="0">
+              <span id="calorie-target-fill"></span>
+            </div>
+            <p id="calorie-target-status"></p>
+            <p id="calorie-target-label"></p>
+          </div>
+          <dl id="macros" class="macros"></dl>
+          <details>
+            <summary>Vitamins, minerals, and fiber</summary>
+            <dl id="micros" class="micros"></dl>
+            <p id="micronutrient-context" class="muted" hidden></p>
+          </details>
+          <p id="partial" class="muted" hidden></p>
+        </section>
+        <section id="daily-profile" class="daily-profile" aria-label="Your fitness goal" hidden>
+          <div><p>Goal</p><strong id="daily-goal"></strong></div>
+          <div><p>Current bodyweight</p><strong id="daily-weight"></strong></div>
+          <button type="button" id="daily-profile-edit" class="profile-link">Edit profile</button>
+        </section>
+      </div>
+      <section class="ledger" aria-labelledby="activity-title">
+        <div class="section-title"><h2 id="activity-title">Journal</h2><p id="activity-count" hidden></p></div>
+        <ul id="activity" class="entries"></ul>
+      </section>
+    </div>
+    <div id="food" class="screen" hidden>
+      <section class="panel food-entry" aria-labelledby="meal-title">
+        <h2 id="meal-title">Log food</h2>
+        <div class="food-methods" role="group" aria-label="How to add food">
+          <button type="button" data-food-method="meal-photo" aria-controls="meal-photo" aria-pressed="true"><span data-icon="camera" aria-hidden="true"></span>Meal photo</button>
+          <button type="button" data-food-method="meal-form" aria-controls="meal-form" aria-pressed="false"><span data-icon="write" aria-hidden="true"></span>Write it</button>
+          <button type="button" data-food-method="label-scan" aria-controls="label-scan" aria-pressed="false"><span data-icon="label" aria-hidden="true"></span>Scan label</button>
+        </div>
+        <button type="button" id="cancel-reading" hidden>Cancel reading</button>
+        <form id="meal-form" class="food-method meal-compose" hidden>
+          <label for="meal-description">What did you eat?</label>
+          <textarea id="meal-description" rows="3" maxlength="1000" placeholder="e.g. 2 boiled eggs, 150 g cooked rice, and a bowl of dal" required></textarea>
+          <div class="actions">
+            <button class="primary" id="analyze-meal">Find foods</button>
+          </div>
+        </form>
+        <div class="food-method" id="meal-photo">
+          <div class="actions">
+            <label class="button primary file-button"><span data-icon="camera" aria-hidden="true"></span>Take photo<input type="file" id="camera" accept="image/*" capture="environment"></label>
+            <label class="button file-button"><span data-icon="upload" aria-hidden="true"></span>Upload photo<input type="file" id="upload" accept="image/*"></label>
+          </div>
+          <details class="meal-context">
+            <summary>Add meal details</summary>
+            <label for="meal-context" class="sr-only">Meal details</label>
+            <input id="meal-context" maxlength="300" placeholder="Dish name, ingredients, or measured weight">
+          </details>
+        </div>
+        <div class="food-method" id="label-scan" hidden>
+          <p class="muted">Fit the full nutrition panel in the photo.</p>
+          <div class="actions" id="label-photo-actions">
+            <label class="button primary file-button"><span data-icon="camera" aria-hidden="true"></span>Take label photo<input type="file" id="label-camera" accept="image/*" capture="environment"></label>
+            <label class="button file-button"><span data-icon="upload" aria-hidden="true"></span>Upload label<input type="file" id="label-upload" accept="image/*"></label>
+          </div>
+          <p id="label-status" role="status" class="muted" hidden></p>
+          <form class="label-review" id="label-review" aria-labelledby="label-heading" hidden>
+            <h3 id="label-heading" tabindex="-1">Check the label</h3>
+            <p class="muted">Check the serving and amounts against the package. Leave missing values blank.</p>
+            <label>Food name<input name="foodName" required maxlength="100" autocomplete="off"></label>
+            <div class="fields label-basis">
+              <label>Label serving<input name="basis" required type="number" min="0.001" max="20000" step="any" inputmode="decimal"></label>
+              <label>Unit<select name="unit" required>
+                <option value="">Choose a unit</option>
+                <option value="g">Grams (g)</option>
+                <option value="ml">Milliliters (mL)</option>
+                <option value="serving">Servings</option>
+                <option value="package">Packages</option>
+              </select></label>
+            </div>
+            <div id="label-macro-fields" class="fields"></div>
+            <details id="label-other-details">
+              <summary>Vitamins, minerals, and fiber</summary>
+              <div id="label-micro-fields" class="fields"></div>
+            </details>
+            <label id="label-eaten-label"><span>Amount eaten</span><input name="eaten" required type="number" min="0.001" max="20000" step="any" inputmode="decimal"></label>
+            <p id="label-portion" class="muted" hidden></p>
+            <div class="actions">
+              <button class="primary" id="save-label">Save food</button>
+              <button type="button" id="cancel-label">Cancel</button>
+            </div>
+          </form>
+        </div>
+        <div id="meal-results">
+          <p id="photo-status" role="status" class="muted" hidden></p>
+          <div class="actions" id="photo-log-actions" hidden>
+            <button type="button" class="primary" id="log-photo">Save all foods</button>
+          </div>
+          <ul id="suggestions" class="entries"></ul>
+        </div>
+        <p id="meal-privacy" class="muted">Photos and meal descriptions are shared with a service so FitTrack can read them.</p>
+      </section>
+      <section class="panel manual-entry" aria-labelledby="food-title">
+        <details id="manual-food">
+          <summary id="food-title">Add food yourself</summary>
+          <form id="food-form">
+            <div class="fields">
+              <label>Food name<input name="foodName" required maxlength="100"></label>
+              <label>Serving (g)<input name="grams" type="number" min="0.1" max="20000" step="any" inputmode="decimal"></label>
+            </div>
+            <label class="serving-confirmation" id="serving-confirmation" hidden><input name="weighedServing" type="checkbox"> This is the weight I measured</label>
+            <div class="actions"><button type="button" id="lookup">Find a food</button></div>
+            <p id="lookup-status" role="status" class="muted" hidden></p>
+            <ul id="matches" class="entries"></ul>
+            <p id="nutrient-note" class="muted">Enter nutrient values for the portion you ate.</p>
+            <div id="macro-fields" class="fields"></div>
+            <details>
+              <summary>Vitamins, minerals, and fiber</summary>
+              <div id="micro-fields" class="fields"></div>
+            </details>
+            <div class="actions"><button class="primary" id="save-food">Save food</button><button id="cancel-food" type="button" hidden>Cancel edit</button></div>
+            <p id="food-status" role="status" class="muted" hidden></p>
+          </form>
+        </details>
+      </section>
+      <section class="ledger" aria-labelledby="food-log-title">
+        <h2 id="food-log-title">Food log</h2>
+        <p id="food-log-status" class="muted" role="status" hidden></p>
+        <ul id="food-log" class="entries"></ul>
+      </section>
+    </div>
+    <div id="workout" class="screen" hidden>
+      <section class="panel" aria-labelledby="workout-title">
+        <h2 id="workout-title">Log exercise</h2>
+        <form id="workout-form">
+          <div class="template-field" id="exercise-template-field">
+            <div id="popular-exercises" class="popular-exercises" role="group" aria-label="Popular exercise templates"></div>
+            <details class="template-picker" id="exercise-template">
+              <summary id="template-choice">Browse all exercises</summary>
+              <div class="template-options">
+                <label for="template-search">Find an exercise</label>
+                <input id="template-search" type="search" autocomplete="off" placeholder="Search exercises">
+                <div id="template-filters" class="template-filters" role="group" aria-label="Filter exercise templates"></div>
+                <div id="template-list" class="template-list" data-lenis-prevent></div>
+                <p id="template-empty" class="muted" role="status" hidden>No matching exercises.</p>
+              </div>
+            </details>
+          </div>
+          <div class="fields">
+            <label>Exercise<input name="exercise" required maxlength="100" list="exercises" placeholder="e.g. Barbell squat"></label>
+            <label>Weight unit<select name="unit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
+          </div>
+          <datalist id="exercises"></datalist>
+          <p id="previous" class="muted" aria-live="polite" hidden></p>
+          <div id="sets"></div>
+          <div class="actions workout-actions">
+            <button type="button" id="add-set">Add set</button>
+            <button class="primary">Save exercise</button>
+            <button type="button" id="cancel-workout" hidden>Cancel edit</button>
+          </div>
+          <p id="workout-status" role="status" class="muted" hidden></p>
+        </form>
+      </section>
+      <section class="ledger" aria-labelledby="workout-log-title">
+        <h2 id="workout-log-title">Workout log</h2>
+        <ul id="workout-log" class="entries"></ul>
+      </section>
+    </div>
+    <div id="tasks" class="screen" hidden>
+      <section class="panel" aria-labelledby="task-planner-title">
+        <h2 id="task-planner-title">Plan your day</h2>
+        <div class="task-date-row">
+          <div class="task-date-shortcuts" role="group" aria-label="Quick dates">
+            <button type="button" id="tasks-today" aria-pressed="true">Today</button>
+            <button type="button" id="tasks-tomorrow" aria-pressed="false">Tomorrow</button>
+          </div>
+          <label class="date-label" for="task-date">Date<input type="date" id="task-date"></label>
+        </div>
+        <form id="task-form">
+          <label for="task-name">Task</label>
+          <div class="task-compose">
+            <input type="text" id="task-name" maxlength="100" placeholder="What do you want to do?" required>
+            <button class="primary">Add task</button>
+          </div>
+        </form>
+        <p id="task-status" role="status" class="muted" hidden></p>
+      </section>
+      <section class="ledger task-ledger" aria-labelledby="task-list-title">
+        <div class="section-title">
+          <h2 id="task-list-title">Checklist</h2>
+          <p id="task-count" aria-live="polite" hidden></p>
+        </div>
+        <div id="task-progress" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" hidden>
+          <span id="task-progress-fill"></span>
+        </div>
+        <ul id="task-list" class="entries"></ul>
+      </section>
+    </div>
+    <footer class="journal-footer" id="journal-tools-footer" hidden>
+      <button type="button" id="open-journal-tools" class="profile-link">Journal tools</button>
+    </footer>
+    <noscript><p>Enable JavaScript to use your journal.</p></noscript>
+  </main>
+  <dialog id="journal-tools-dialog" class="profile-dialog account-dialog" aria-labelledby="journal-tools-title" data-lenis-prevent>
+    <div class="profile-setup">
+      <div class="profile-top"><h2 id="journal-tools-title">Journal tools</h2><button type="button" id="close-journal-tools">Close</button></div>
+      <p id="journal-tools-status" class="muted" role="status" hidden></p>
+      <details>
+        <summary>Bring in existing entries</summary>
+        <p class="muted">Add entries from this browser or a journal file you saved earlier. Entries with the same ID are kept once.</p>
+        <div class="actions">
+          <button type="button" id="import-device">Import from this browser</button>
+          <label class="button file-button">Choose journal file<input id="import-journal" type="file" accept=".json,application/json"></label>
+        </div>
+      </details>
+      <details id="progress-photo-tools" hidden>
+        <summary>Progress photos</summary>
+        <p class="muted">Keep dated photos and compare up to two. Use a clothed photo of yourself.</p>
+        <form id="progress-form">
+          <label>Progress photo<input id="progress-file" type="file" accept="image/*" required></label>
+          <label class="account-check"><input id="progress-adult" type="checkbox"> I am 18 or older and this is my photo.</label>
+          <label class="account-check"><input id="progress-review" type="checkbox"> Send this photo to a service for a subjective AI physique review.</label>
+          <label class="account-check"><input id="progress-share" type="checkbox"> Share this photo and its review with the app owner for model training.</label>
+          <div class="actions"><button class="primary">Save photo</button></div>
+        </form>
+        <div class="progress-grid" id="progress-photos"></div>
+        <button type="button" id="more-photos" hidden>Load more photos</button>
+      </details>
+      <details>
+        <summary>Training contributions</summary>
+        <p class="muted">Sharing is optional. The app owner can see only what you choose to share for training. Withdrawing removes the item from the training view. It cannot undo training that already used it.</p>
+        <form id="share-journal-form">
+          <label class="account-check"><input name="consent" type="checkbox" required> Share a copy of my food and workout entries with the app owner for model training.</label>
+          <div class="actions"><button>Share entries</button></div>
+        </form>
+        <ul id="training-contributions" class="entries"></ul>
+        <button type="button" id="more-contributions" hidden>Load more contributions</button>
+      </details>
+      <details id="owner-training" hidden>
+        <summary>Owner training review</summary>
+        <ul id="owner-contributions" class="entries"></ul>
+        <button type="button" id="more-owner" hidden>Load more contributions</button>
+      </details>
+    </div>
+  </dialog>
+  <dialog id="profile-dialog" class="profile-dialog" aria-label="FitTrack profile" data-lenis-prevent>
+    <div class="opening" id="site-opening" hidden>
+      <img src="/icon.png" alt="" width="64" height="64">
+      <p class="opening-title">FitTrack</p>
+      <span class="opening-line" aria-hidden="true"></span>
+    </div>
+    <div class="profile-setup" id="profile-setup" hidden>
+      <div class="profile-top">
+        <p id="profile-progress"></p>
+        <button type="button" id="profile-dismiss" class="profile-link">Set up later</button>
+      </div>
+      <h2 id="profile-heading" tabindex="-1"></h2>
+      <form id="profile-form" novalidate>
+        <fieldset class="profile-step" id="profile-name-fields" hidden>
+          <legend>Your name</legend>
+          <div class="fields">
+            <label>First name<input name="firstName" autocomplete="given-name" maxlength="64"></label>
+            <label>Last name (optional)<input name="lastName" autocomplete="family-name" maxlength="64"></label>
+          </div>
+        </fieldset>
+        <fieldset class="profile-step" data-profile-step>
+          <legend class="sr-only">Sex</legend>
+          <div class="profile-choices">
+            <label class="profile-choice"><input name="sex" type="radio" value="male">Male</label>
+            <label class="profile-choice"><input name="sex" type="radio" value="female">Female</label>
+          </div>
+        </fieldset>
+        <fieldset class="profile-step" data-profile-step hidden>
+          <legend class="sr-only">Age</legend>
+          <label><span class="sr-only">Age</span><input name="age" type="number" inputmode="numeric" min="19" step="1"></label>
+        </fieldset>
+        <fieldset class="profile-step" data-profile-step hidden>
+          <legend class="sr-only">Current bodyweight</legend>
+          <div class="profile-weight">
+            <label>Weight<input name="weight" type="number" inputmode="decimal" min="0.1" step="any"></label>
+            <label>Unit<select name="unit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
+          </div>
+        </fieldset>
+        <fieldset class="profile-step" data-profile-step hidden>
+          <legend class="sr-only">Goal</legend>
+          <div class="profile-choices">
+            <label class="profile-choice"><input name="goal" type="radio" value="bulk"><span>Bulk<small>Calorie surplus</small></span></label>
+            <label class="profile-choice"><input name="goal" type="radio" value="maintain"><span>Maintain<small>Maintain weight</small></span></label>
+            <label class="profile-choice"><input name="goal" type="radio" value="lose"><span>Lose fat<small>Calorie deficit</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="profile-step profile-target-step" data-profile-step hidden>
+          <legend class="sr-only">Daily nutrition targets</legend>
+          <label>Target method
+            <select name="targetMode">
+              <option value="auto">Automatic estimate</option>
+              <option value="manual">Enter my own</option>
+              <option value="none">Skip calorie target</option>
+            </select>
+          </label>
+          <div id="profile-auto-target">
+            <label>Height (cm)<input name="height" type="number" inputmode="decimal" min="1" step="any"></label>
+            <label>Usual activity, including workouts
+              <select name="activity">
+                <option value="">Choose an activity level</option>
+                <option value="sedentary">Mostly seated</option>
+                <option value="light">Lightly active</option>
+                <option value="moderate">Moderately active</option>
+                <option value="high">Very active</option>
+              </select>
+            </label>
+            <p class="muted">An estimate for adults ages 20–78. During pregnancy or breastfeeding, use a target from your care team.</p>
+            <p id="profile-target-preview" class="profile-target-preview" role="status" hidden></p>
+          </div>
+          <div id="profile-manual-target" hidden>
+            <label>Maintenance calories (kcal/day)<input name="maintenance" type="number" inputmode="numeric" min="1" step="1"></label>
+            <label class="profile-adjustment" id="profile-adjustment-label" hidden><span id="profile-adjustment-name"></span><input name="adjustment" type="number" inputmode="numeric" min="1" step="1"></label>
+          </div>
+        </fieldset>
+        <p id="profile-error" class="notice" role="alert" hidden></p>
+        <div class="actions profile-actions">
+          <button type="button" id="profile-back" hidden>Back</button>
+          <button class="primary" id="profile-next">Continue</button>
+        </div>
+      </form>
+      <div id="profile-account-controls" hidden>
+        <div class="actions">
+          <button type="button" id="retry-sync" hidden>Retry sync</button>
+          <button type="button" id="account-sign-out">Sign out</button>
+        </div>
+        <p id="account-status" class="muted" role="status" hidden></p>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

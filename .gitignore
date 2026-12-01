@@ -1,0 +1,10 @@
+.env
+.dev.vars*
+.wrangler/
+.vercel/
+wrangler.generated.json
+fittrack.db
+fittrack.db-*
+node_modules/
+dist/
+.hallmark/

@@ -1,0 +1,145 @@
+/* Hallmark · built: FitTrack · redesign: full · shape: app screen · genre: editorial · theme: brand · signature: the journal cover beside the account form · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: the shell could feel generic; the forest cover uses FitTrack’s own wordmark, display face, and journal wording. */
+/* Hallmark · dropped .accounts.dev/sign-up · the existing Clerk sign-up action now opens the same form within FitTrack. */
+/* Hallmark · reworded "FitTrack" to "Your private journal." · the product name remains in the wordmark and the heading names the purpose of the screen. */
+:root {
+  --entry-cover: var(--dark);
+  --entry-paper: var(--paper);
+  --entry-type: var(--ink);
+  --entry-cover-type: var(--dark-ink);
+  --entry-cover-muted: var(--dark-muted);
+  --entry-rule: var(--dark-rule);
+  --entry-body: var(--sans);
+  --entry-display: var(--display);
+  --entry-max: 72rem;
+}
+
+#account-gate { display: none; }
+
+body[data-cloud="on"]:not(.account-ready) #account-gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-block-size: 100svh;
+  background: var(--entry-paper);
+  color: var(--entry-type);
+  font-family: var(--entry-body);
+}
+
+body[data-cloud="on"]:not(.account-ready) > .masthead,
+body[data-cloud="on"]:not(.account-ready) > main { display: none; }
+
+.entry-cover {
+  display: grid;
+  justify-items: end;
+  background: var(--entry-cover);
+  color: var(--entry-cover-type);
+}
+
+.entry-cover-content {
+  display: grid;
+  align-content: space-between;
+  gap: 4rem;
+  inline-size: min(100%, var(--entry-max) / 2);
+  min-inline-size: 0;
+  padding: max(3rem, env(safe-area-inset-top)) clamp(2rem, 5vw, 5rem) clamp(4rem, 14vh, 9rem);
+}
+
+.entry-wordmark {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font: 600 1.125rem/1.2 var(--entry-display);
+}
+
+.entry-wordmark img { display: block; border-radius: var(--control); }
+
+.entry-intro {
+  border-block-start: 1px solid var(--entry-rule);
+  padding-block-start: 2rem;
+}
+
+.entry-intro h1 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  font: 550 clamp(2.75rem, 6.5vw, 5rem)/1.04 var(--entry-display);
+  letter-spacing: -.042em;
+}
+
+.entry-intro p { margin: 1.25rem 0 0; color: var(--entry-cover-muted); font-size: 1.0625rem; }
+
+.entry-form {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  inline-size: min(100%, var(--entry-max) / 2);
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  padding-block-end: max(2rem, env(safe-area-inset-bottom));
+}
+
+#account-gate-status, #account-sign-in { inline-size: min(100%, 24rem); }
+#account-gate-status { color: var(--muted); }
+.entry-form:has(.cl-card) #account-gate-status { display: none; }
+
+#account-sign-in .cl-cardBox,
+#account-sign-in .cl-card {
+  inline-size: 100%;
+  max-inline-size: none;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+#account-sign-in .cl-card { padding-inline: .25rem; }
+
+#account-sign-in .cl-header { align-items: start; text-align: start; }
+
+#account-sign-in .cl-headerTitle {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  font: 550 clamp(1.625rem, 5.8vw, 2.5rem)/1.1 var(--entry-display);
+  letter-spacing: -.025em;
+}
+
+#account-sign-in .cl-formButtonPrimary {
+  background: var(--accent-ink);
+  color: var(--dark-ink);
+  box-shadow: none;
+}
+
+#account-sign-in .cl-formButtonPrimary:hover { background: var(--dark); }
+#account-sign-in .cl-formButtonPrimary:active { transform: translateY(1px); }
+#account-sign-in button:disabled { opacity: .55; cursor: not-allowed; }
+
+#account-sign-in .cl-footer {
+  border-block-start: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--entry-paper);
+}
+
+#account-sign-in .cl-footerItem p { color: var(--error); }
+
+#account-sign-in :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#account-sign-in :is(button, input:not([type="hidden"])) { min-block-size: 2.75rem; }
+
+@media (max-width: 43rem) {
+  body[data-cloud="on"]:not(.account-ready) #account-gate { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .entry-cover, .entry-form { justify-items: center; }
+  .entry-cover-content {
+    inline-size: min(100%, 27rem);
+    gap: 1.25rem;
+    padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem 1.5rem;
+  }
+  .entry-wordmark img { inline-size: 2rem; block-size: 2rem; }
+  .entry-intro { padding-block-start: .875rem; }
+  .entry-intro h1 { font-size: clamp(1.875rem, 8.25vw, 2.75rem); }
+  .entry-intro p { margin-block-start: .5rem; font-size: 1rem; }
+  .entry-form { justify-self: center; align-content: start; padding-block-start: .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #account-gate *, #account-gate *::before, #account-gate *::after { animation: none !important; transition: none !important; }
+}
